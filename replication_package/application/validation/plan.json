@@ -1,0 +1,37 @@
+{
+  "seed_split": 20261014,
+  "seed_fit": 910143,
+  "train_systems": 8034,
+  "test_systems": 2048,
+  "train_counties": 1999,
+  "test_counties": 500,
+  "niter": 2000,
+  "burnin": 1000,
+  "thin": 5,
+  "chains": 1,
+  "model": "sgbarteq",
+  "assoc": "both",
+  "target": "New monitored systems in scattered held-out counties inside the existing study geography",
+  "preprocessing": "Existing covariate-only imputed analysis dataset; outcome labels in test counties excluded from every fitted method",
+  "primary_metric": "PFAS macro Brier score; secondary macro log loss, per-PFAS AUROC and detection capture in top 10 percent of systems",
+  "baseline_plan": [
+    "training prevalence",
+    "ridge logistic regression on 32 covariates plus lon/lat, C=1 standardized on training rows",
+    "random forest on 32 covariates plus lon/lat, 300 trees, min_samples_leaf=5, max_features=1.0, n_jobs=1"
+  ],
+  "validation_limits": [
+    "Single split",
+    "Single short MCMC chain",
+    "No architecture-specific ablation",
+    "Scattered county holdout is not spatially buffered regional validation"
+  ],
+  "service_area_overlap_note": "19 training systems report a service county among held-out primary counties; systems are distinct across partitions, but the split is not a service-area or buffered geographic holdout.",
+  "execution_hashes": {
+    "cpp/app_fit": "1c231f7903c4ea6aaf1575a07b9877bcfb64ecc22beb4ef62eae396220195fa5",
+    "cpp/app_fit.cpp": "f71e7049be236e9c9824c313e699a8d965acf5e1e47acd8c2921c75348866f41",
+    "validation/county_holdout_20261014/folds.csv": "036c668e038070198f2901a83affea6c8dcb99c98013ce634408f921c0b4c380",
+    "data/X.csv": "8d3bee4f8b94f1bfb16afa914a5d5cd018da056726fb7979aa354b838b13dc24",
+    "data/Y.csv": "9ab923544927333edf89ca7314970a8f2680727dc318729d64dbbcbb8bed9603",
+    "data/area.csv": "73b80bed5d007f116169e5cec14f0573d7859100b14c6466609ac1dbf422ae8a"
+  }
+}

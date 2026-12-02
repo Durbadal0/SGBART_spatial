@@ -1,0 +1,47 @@
+#!/bin/bash
+## ===========================================================================
+## study32_cpp.lsf -- LSF job array; array element i runs grid task i.
+##
+## Normally submitted by submit_all.sh, which sets the array range and throttle
+## on the bsub command line (and -q/-P from S32_QUEUE/S32_PROJECT).  Standalone:
+##   export S32_HOME=/path/to/simulation
+##   export S32_OUT=/scratch/$USER/study32      # shared filesystem, ~3 TB
+##   cd $S32_HOME/hpc && mkdir -p logs
+##   (cd ../cpp && make)                         # build the engine once
+##   bsub < study32_cpp.lsf
+##
+## Each element runs hpc/run_task.sh $LSB_JOBINDEX (task map: hpc/taskmap.sh).
+## Resubmitting resumes: finished fits with matching settings are skipped.
+## Adjust -P/-q below for your site.  If the site caps the array size below
+## 51840, use submit_all.sh, which splits the range into chunks.
+## ===========================================================================
+#BSUB -J study32C[1-51840]%300
+#BSUB -P study32
+#BSUB -q standard
+#BSUB -n 1
+#BSUB -R "span[hosts=1] rusage[mem=8000]"     # MB/core; K=10 fits need ~8 GB headroom
+#BSUB -W 24:00                                # worst measured fit 2.3 h (K=10,n=4000,logit)
+#BSUB -o logs/C.%J.%I.out
+#BSUB -e logs/C.%J.%I.err
+
+module load gcc/12 2>/dev/null || true
+
+## Locate hpc/.  submit_all.sh exports S32_HOME; set it for standalone bsub,
+## because LSF does not run the script from its own directory.
+HERE=${S32_HOME:-}/hpc
+[ -d "$HERE" ] || HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$HERE/taskmap.sh" ] || { echo "FATAL: set S32_HOME to the study32 folder" >&2; exit 1; }
+mkdir -p "$HERE/logs"
+
+export S32_OUT=${S32_OUT:?set S32_OUT to a SHARED scratch dir}
+export S32_BIN=${S32_BIN:-$HERE/../cpp/study32}
+
+## Chain settings: full-run defaults, overridable (e.g. for smoke tests).
+## They are recorded in every .done sentinel; see hpc/run_task.sh.
+export S32_NITER=${S32_NITER:-30000}
+export S32_BURN=${S32_BURN:-15000}
+export S32_THIN=${S32_THIN:-50}
+export S32_NTEST=${S32_NTEST:-4000}
+export S32_ON_MISMATCH=${S32_ON_MISMATCH:-rerun}
+
+exec bash "$HERE/run_task.sh" "$LSB_JOBINDEX"

@@ -1,0 +1,235 @@
+UCMR 5 analysis data set -- build log (build_data.py)
+generated from raw public files; deterministic (no RNG)
+
+== 1. INPUT
+UCMR5_All.txt analytical results           : 1992002
+distinct PWSID                              : 10313
+entry points (PWSID x FacilityID x SamplePointID): 26732
+
+MRL and method per outcome contaminant (all results of the 9 outcomes):
+   lithium  MRL values ['9']      methods ['EPA 200.7']
+   PFPeA    MRL values ['0.003']  methods ['EPA 533']
+   PFBA     MRL values ['0.005']  methods ['EPA 533']
+   PFHxA    MRL values ['0.003']  methods ['EPA 533']
+   PFBS     MRL values ['0.003']  methods ['EPA 533']
+   PFOS     MRL values ['0.004']  methods ['EPA 533']
+   PFOA     MRL values ['0.004']  methods ['EPA 533']
+   PFHxS    MRL values ['0.003']  methods ['EPA 533']
+   PFHpA    MRL values ['0.003']  methods ['EPA 533']
+=> one MRL and one method per contaminant: MRL / method mix has NO within-contaminant variation,
+   so "median MRL" and "method mix" are constants and are NOT used as confounders.
+
+== 2. EXCLUSIONS (systems remaining after each step)
+0. all UCMR 5 systems                                                   10313
+1. PWSID/State is one of the 50 states + DC                             10088   (-225: 01 2, 02 2, 04 2, 05 13, 06 18, 07 1, 08 13, 09 41, 10 10, AS 1, GU 5, MP 2, NN 13, PR 99, VI 3)
+2. all 9 outcome contaminants reported                                  10082   (-6: CA1910203 has only ['lithium']; CA4510001 has only ['lithium']; FL3640557 has only ['lithium']; NC0410010 has only ['lithium']; NC0470010 has only ['lithium']; NJ0716001 has only ['lithium'])
+3. county found (SDWIS CN rows + repairs)                               10082   (-0: none)
+4. county has PLACES covariates                                         10082   (-0: none)
+FINAL n = 10082 systems
+
+county crosswalk details:
+   re-implementation of build_county_crosswalk.py: 10150 systems with CN rows; archived derived file 10150; identical primary+all-county sets for 10150
+   repaired: 42 Virginia independent-city systems via CITY_SERVED "<X> CITY" -> "<X> city, VA"
+      VA1520070 -> 51520 Bristol city, VA
+      VA1640243 -> 51640 Galax city, VA
+      VA1720076 -> 51720 Norton city, VA
+      VA1750100 -> 51750 Radford city, VA
+      VA2530125 -> 51530 Buena Vista city, VA
+      VA2540500 -> 51540 Charlottesville city, VA
+      VA2580100 -> 51580 Covington city, VA
+      VA2660345 -> 51660 Harrisonburg city, VA
+      VA2678375 -> 51678 Lexington city, VA
+      VA2770900 -> 51770 Roanoke city, VA
+      VA2775300 -> 51775 Salem city, VA
+      VA2790600 -> 51790 Staunton city, VA
+      VA2820775 -> 51820 Waynesboro city, VA
+      VA2840500 -> 51840 Winchester city, VA
+      VA3550050 -> 51550 Chesapeake city, VA
+      VA3550051 -> 51550 Chesapeake city, VA
+      VA3570150 -> 51570 Colonial Heights city, VA
+      VA3595250 -> 51595 Emporia city, VA
+      VA3620350 -> 51620 Franklin city, VA
+      VA3650350 -> 51650 Hampton city, VA
+      VA3670800 -> 51670 Hopewell city, VA
+      VA3700100 -> 51700 Newport News city, VA
+      VA3700500 -> 51700 Newport News city, VA
+      VA3710050 -> 51710 Norfolk city, VA
+      VA3710100 -> 51710 Norfolk city, VA
+      VA3730750 -> 51730 Petersburg city, VA
+      VA3740500 -> 51740 Portsmouth city, VA
+      VA3740600 -> 51740 Portsmouth city, VA
+      VA3740650 -> 51740 Portsmouth city, VA
+      VA3800805 -> 51800 Suffolk city, VA
+      VA3810340 -> 51810 Virginia Beach city, VA
+      VA3810430 -> 51810 Virginia Beach city, VA
+      VA3810900 -> 51810 Virginia Beach city, VA
+      VA3830850 -> 51830 Williamsburg city, VA
+      VA4760100 -> 51760 Richmond city, VA
+      VA5590100 -> 51590 Danville city, VA
+      VA5680200 -> 51680 Lynchburg city, VA
+      VA5690400 -> 51690 Martinsville city, VA
+      VA6510010 -> 51510 Alexandria city, VA
+      VA6630050 -> 51630 Fredericksburg city, VA
+      VA6685100 -> 51683 Manassas city, VA
+      VA6687100 -> 51685 Manassas Park city, VA
+   recoded: NV0000015 ['32025'] -> ['32510'] (NV ANSI 025 = former Ormsby County = Carson City 32510)
+   manual : NY2902841 -> 36059 Nassau County, NY (CITY_SERVED lists Great Neck villages, Town of North Hempstead)
+   systems serving >1 county: 82 (primary = lowest FIPS; all counties kept in meta.csv)
+
+== 3. MISSINGNESS (analysis rows, before imputation) AND IMPUTATION
+G4 county imputation: OLS of each PLACES rate on [1, log county pop, TEETHLOST, DENTAL, SLEEP,
+COLON_SCREEN, MAMMOUSE] (PLACES 2022 measures, complete for all 3,143 counties), fitted on the
+PLACES counties with the rate observed; predictions clipped to the observed range.
+   snap        observed 2299  imputed  844  R2 0.594
+   housinsecu  observed 2299  imputed  844  R2 0.724
+   uninsured   observed 2956  imputed  187  R2 0.524
+   teethlost   observed 3143  imputed    0  
+   SDOH module missing in: CO (64), FL (67), KY (120), OR (36), PA (67), SD (66), TN (95), TX (253), VT (14), WA (39), WY (23)
+   BRFSS 2023 core missing in: KY (120), PA (67)
+
+column                       grp      mean        sd       min       max    miss%  imputation
+g1_frac_ep_gw                  1     0.558    0.4767         0         1    0.00%  complete
+g1_frac_ep_sw                  1     0.401    0.4716         0         1    0.00%  complete
+g1_purchased                   1    0.2989    0.4578         0         1    0.00%  complete
+g1_frac_src_purchased          1    0.2622    0.4052         0         1    0.02%  median (0), no indicator (<=2%)
+g1_log1p_n_gw_sources          1      1.11     1.026         0     6.452    0.00%  complete
+g1_log1p_n_sw_intakes          1    0.2164    0.4376         0     3.555    0.00%  complete
+g2_src_yes_any                 2   0.08917     0.285         0         1    1.00%  median (0), no indicator (<=2%)
+g2_src_dk_frac                 2    0.1959    0.3863         0         1    1.00%  median (0), no indicator (<=2%)
+g2_src_military                2   0.02371    0.1521         0         1    1.00%  median (0), no indicator (<=2%)
+g2_src_airport                 2   0.02807    0.1652         0         1    1.00%  median (0), no indicator (<=2%)
+g2_src_firefighting            2   0.03184    0.1756         0         1    1.00%  median (0), no indicator (<=2%)
+g2_src_industrial              2   0.04523    0.2078         0         1    1.00%  median (0), no indicator (<=2%)
+g2_src_waste                   2   0.03481    0.1833         0         1    1.00%  median (0), no indicator (<=2%)
+g3_log_pop_served              3     9.223      1.34     3.178     15.93    0.13%  median (9.086476), no indicator (<=2%)
+g3_log_pop_per_conn            3     1.228     1.022    -4.839     11.57    0.13%  median (1.009065), no indicator (<=2%)
+g3_owner_private               3    0.1541    0.3611         0         1    0.00%  complete
+g3_wholesaler                  3    0.1216    0.3268         0         1    0.00%  complete
+g3_trt_pfas_capable_frac       3     0.127    0.3152         0         1    5.02%  median (0) + missing indicator
+g3_trt_filtration_frac         3    0.4474    0.4695         0         1    5.02%  median (0.2) + missing indicator
+g3_disinf_chloramine_frac      3    0.2178    0.4054         0         1    0.92%  median (0), no indicator (<=2%)
+g3_missing                     3   0.05019    0.2183         0         1    0.00%  indicator
+g4_log_county_pop              4     12.03     1.683     6.751     16.08    0.00%  complete
+g4_pct_snap                    4     13.02     4.852       3.5        46   30.95%  county-level OLS imputation (R2 0.594 on 2299 observed PLACES counties; 844 counties imputed)
+g4_pct_housing_insecure        4     12.88     3.591       5.6      32.7   30.95%  county-level OLS imputation (R2 0.724 on 2299 observed PLACES counties; 844 counties imputed)
+g4_pct_uninsured               4     10.96     4.631       3.6      43.5    6.16%  county-level OLS imputation (R2 0.524 on 2956 observed PLACES counties; 187 counties imputed)
+g4_pct_teeth_lost              4     13.78     5.125       3.8        42    0.00%  complete
+g4_sdoh_imputed                4    0.3095    0.4623         0         1    0.00%  indicator
+g4_brfss2023_imputed           4   0.06159    0.2404         0         1    0.00%  indicator
+c_log_n_ep                     5    0.5886    0.7357         0     5.489    0.00%  complete
+c_sampling_completeness        5    0.9885   0.06229   0.08333         1    0.00%  complete
+c_size_small                   5     0.573    0.4947         0         1    0.00%  complete
+c_first_sample_year            5      2024    0.7708      2023      2026    0.00%  complete
+
+== 4. OUTCOMES Y (n x K, K = 9)
+   lithium  detections  3688  prevalence  36.58%
+   PFPeA    detections  2040  prevalence  20.23%
+   PFBA     detections  1914  prevalence  18.98%
+   PFHxA    detections  1785  prevalence  17.70%
+   PFBS     detections  1679  prevalence  16.65%
+   PFOS     detections  1321  prevalence  13.10%
+   PFOA     detections  1293  prevalence  12.82%
+   PFHxS    detections  1023  prevalence  10.15%
+   PFHpA    detections   551  prevalence   5.47%
+   outcomes detected per system: 0:4035, 1:3330, 2:682, 3:410, 4:468, 5:335, 6:300, 7:228, 8:219, 9:75
+   pairwise phi (Pearson on 0/1) correlation, min -0.091  median 0.456  max 0.861
+           lithium   PFPeA    PFBA   PFHxA    PFBS    PFOS    PFOA   PFHxS   PFHpA
+   lithium   1.000  -0.030  -0.001  -0.035  -0.043  -0.064  -0.091   0.005  -0.039
+     PFPeA  -0.030   1.000   0.488   0.861   0.613   0.507   0.576   0.420   0.461
+      PFBA  -0.001   0.488   1.000   0.490   0.408   0.282   0.294   0.265   0.342
+     PFHxA  -0.035   0.861   0.490   1.000   0.630   0.535   0.605   0.451   0.506
+      PFBS  -0.043   0.613   0.408   0.630   1.000   0.550   0.549   0.479   0.437
+      PFOS  -0.064   0.507   0.282   0.535   0.550   1.000   0.653   0.582   0.478
+      PFOA  -0.091   0.576   0.294   0.605   0.549   0.653   1.000   0.433   0.551
+     PFHxS   0.005   0.420   0.265   0.451   0.479   0.582   0.433   1.000   0.415
+     PFHpA  -0.039   0.461   0.342   0.506   0.437   0.478   0.551   0.415   1.000
+
+== 5. AREAS AND GRAPH
+L = 2499 areas (primary counties with >= 1 system); 3 of them are absent from the prebuilt graph: 15001 (11 systems), 15003 (19 systems), 15007 (6 systems)
+prebuilt county graph: 3224 counties, 9489 edges; restricted subgraph: 6284 edges, mean degree 5.03
+connected components: 30; sizes (desc): [2450, 9, 5, 5, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, '...']
+size distribution of components: 1:24, 2:1, 4:1, 5:2, 9:1, 2450:1
+largest component: 2450 areas, 9964 systems (98.8% of n)
+isolated areas (degree 0): 24, holding 70 systems:
+   area 2476  02016  Aleutians West Census Area, AK           systems 1
+   area 2477  02110  Juneau City and Borough, AK              systems 1
+   area 2478  02130  Ketchikan Gateway Borough, AK            systems 1
+   area 2479  02180  Nome Census Area, AK                     systems 1
+   area 2480  02185  North Slope Borough, AK                  systems 1
+   area 2481  02220  Sitka City and Borough, AK               systems 1
+   area 2482  02230  Skagway Municipality, AK                 systems 1
+   area 2483  08099  Prowers County, CO                       systems 1
+   area 2484  15001  Hawaii County, HI                        systems 11
+   area 2485  15003  Honolulu County, HI                      systems 19
+   area 2486  15007  Kauai County, HI                         systems 6
+   area 2487  15009  Maui County, HI                          systems 9
+   area 2488  20057  Ford County, KS                          systems 1
+   area 2489  30017  Custer County, MT                        systems 1
+   area 2490  30027  Fergus County, MT                        systems 1
+   area 2491  30041  Hill County, MT                          systems 1
+   area 2492  30101  Toole County, MT                         systems 1
+   area 2493  38101  Ward County, ND                          systems 2
+   area 2494  46013  Brown County, SD                         systems 3
+   area 2495  46035  Davison County, SD                       systems 1
+   area 2496  46065  Hughes County, SD                        systems 2
+   area 2497  48075  Childress County, TX                     systems 2
+   area 2498  51530  Buena Vista city, VA                     systems 1
+   area 2499  51678  Lexington city, VA                       systems 1
+non-singleton minor components:
+   component 2 (9 areas, 23 systems): 02020 Anchorage Municipality, AK, 02050 Bethel Census Area, AK, 02068 Denali Borough, AK, 02090 Fairbanks North Star Borough, AK, 02122 Kenai Peninsula Borough, AK, 02150 Kodiak Island Borough, AK, 02170 Matanuska-Susitna Borough, AK, 02240 Southeast Fairbanks Census Area, AK, 02261 Valdez-Cordova Census Area, AK
+   component 3 (5 areas, 7 systems): 30021 Dawson County, MT, 30083 Richland County, MT, 38033 Golden Valley County, ND, 38053 McKenzie County, ND, 38105 Williams County, ND
+   component 4 (5 areas, 11 systems): 38015 Burleigh County, ND, 38029 Emmons County, ND, 38057 Mercer County, ND, 38059 Morton County, ND, 38089 Stark County, ND
+   component 5 (4 areas, 5 systems): 46005 Beadle County, SD, 46025 Clark County, SD, 46029 Codington County, SD, 46059 Hand County, SD
+   component 6 (2 areas, 2 systems): 51770 Roanoke city, VA, 51775 Salem city, VA
+area index order: components by decreasing size, breadth-first from the smallest FIPS in each
+component, neighbours visited in FIPS order.  Under this order every area except the 30 component
+roots has >= 1 earlier neighbour (checked), i.e. DAGAR n_<l >= 1 off the roots.
+systems per area: min 1  q1 1  median 2  q3 4  max 261  mean 4.034
+   areas with 1 system 848, 2: 531, 3-5: 668, 6-10: 286, 11-50: 161, >50: 5
+   largest: 48201 Harris County, TX (261); 06037 Los Angeles County, CA (124); 17031 Cook County, IL (114); 48157 Fort Bend County, TX (66); 25017 Middlesex County, MA (54)
+n / L = 4.034
+
+== 6. EXCLUDED / LEAKAGE-FLAGGED VARIABLES (written to X_excluded.csv, NOT in X.csv)
+PFASOccurrence / LithiumOccurrence (Table 9 of the Data Summary) ask whether the system tested
+for PFAS / lithium BEFORE UCMR 5; a YES routes to PFASTreatment / LithiumTreatment ("did you
+modify your treatment").  Prior testing is typically triggered by known or suspected contamination,
+and PFASTreatment is defined only for prior testers, so both encode prior outcome knowledge.
+Detection prevalence (%) by the flagged variable (>0 vs =0):
+                                     lithium    PFPeA     PFBA    PFHxA     PFBS     PFOS     PFOA    PFHxS    PFHpA
+   pfas_prior_testing_yes_frac >0       30.0     24.7     20.4     21.8     20.2     17.2     19.0     12.8      7.8   (n>0 = 4668)
+   pfas_prior_testing_yes_frac =0       42.4     16.2     17.8     14.1     13.4      9.3      7.2      7.7      3.3   (n=0 = 5316)
+   lithium_prior_testing_yes_frac >0     31.6     22.4     17.8     19.6     17.5     15.0     15.2     10.6      7.2   (n>0 = 652)
+   lithium_prior_testing_yes_frac =0     37.0     20.0     19.1     17.6     16.6     12.9     12.5     10.1      5.3   (n=0 = 9329)
+   pfas_trt_modified_any >0             31.3     61.5     48.1     52.7     39.3     38.8     44.1     28.3     23.5   (n>0 = 374)
+   pfas_trt_modified_any =0             36.8     18.6     17.9     16.4     15.8     12.1     11.6      9.4      4.8   (n=0 = 9708)
+   pfas_src_yes_ever >0                 29.3     36.5     28.2     32.2     29.6     26.8     27.8     22.8     14.2   (n>0 = 914)
+   pfas_src_yes_ever =0                 37.4     18.5     18.1     16.2     15.3     11.6     11.2      8.8      4.6   (n=0 = 9067)
+PotentialPFASSources response changed across events for some entry points: {'other': 1066, 'to_yes': 77, 'from_yes': 82}
+(X uses the earliest-event answer, so a later switch to YES after UCMR 5 results were known is ignored.)
+
+== 7. CANDIDATES CONSIDERED AND NOT USED (non-leakage reasons)
+   LACKTRPT (lack of transport): Pearson r with HOUSINSECU = 0.970 over 2299 observed PLACES counties;
+      redundant, and it would share the same regression imputation for the same 844 counties
+   OWNER_TYPE_CODE F (federal): 165 systems (1.6%); its PFAS pathway (military AFFF) is carried by g2_src_military;
+      dropped to keep G3 at 8 columns
+   PWS_TYPE_CODE NTNCWS: 278 systems (2.8%); IS_SCHOOL_OR_DAYCARE_IND: rare -- not used
+   SERVICE_CONNECTIONS_COUNT enters as log(pop / connections); log connections = log pop - that column
+   EPA Region / State: purely spatial labels; left to the areal field phi (not a confounder column)
+   MRL, MethodID mix, number of results: constant per contaminant (section 1) / collinear with effort
+   GW_SW_CODE (SDWIS): 2026 snapshot, may reflect post-UCMR-5 source switches; UCMR 5 entry-point water type used instead
+   SDWIS source facilities are counted if in use at any time from 2023-01-01, so wells taken off line
+      after a UCMR 5 detection still count (avoids a post-outcome change in G1)
+
+== 8. ENGINE NOTES
+   Columns are group-contiguous with confounders last, as study33.cpp:1950-1953 (colgrp) and
+   ../cpp/app_fit.cpp load_data() require.  study33.cpp:1650-1656 dies if any area other than the first has
+   no earlier neighbour; this graph has 30 components, so 30 roots.  For a root n_< = 0, dagar_coef
+   (study33.cpp:580-589) gives b = rho/(1-rho^2) (unused) and tau = 1: a proper N(0,1) conditional, so an
+   application engine may allow one root per component; or restrict to meta.csv in_main_component == 1
+   (n = 9964, L = 2450).
+
+== 9. FILES
+X.csv 10082 x 32 | Y.csv 10082 x 9 | groups.csv | column_dictionary.csv | meta.csv | counties.csv (L = 2499)
+adjacency.csv (6284 edges, a < b, area indices) | area.csv, L.csv (../cpp/app_fit.cpp input contract)
+X_excluded.csv (4 leakage-flagged columns, NA = no response; sensitivity analyses only)
+group sizes: G1 source_water_hydrogeology: 6, G2 pfas_source_pressure: 7, G3 system_treatment: 8, G4 county_sociodemographic: 7, G5 confounder: 4

@@ -1,0 +1,33 @@
+name,group,label,role,missing_pct,imputation,definition
+g1_frac_ep_gw,1,source_water_hydrogeology,expo,0.00,complete,fraction of the system's UCMR 5 entry points with FacilityWaterType GW (ground water)
+g1_frac_ep_sw,1,source_water_hydrogeology,expo,0.00,complete,fraction of entry points with FacilityWaterType SW (surface water); GU+MX = 1 - gw - sw
+g1_purchased,1,source_water_hydrogeology,expo,0.00,complete,"SDWIS PRIMARY_SOURCE_CODE is purchased water (GWP, SWP or GUP)"
+g1_frac_src_purchased,1,source_water_hydrogeology,expo,0.02,"median (0), no indicator (<=2%)","SDWIS source facilities in use during 2023-2026 (active, or deactivated on/after 2023-01-01; non-emergency): consecutive connections CC / (CC + wells WL + springs SP + intakes IN + reservoirs RS + infiltration galleries IG)"
+g1_log1p_n_gw_sources,1,source_water_hydrogeology,expo,0.00,complete,"log(1 + number of SDWIS wells + springs in use during 2023-2026, non-emergency)"
+g1_log1p_n_sw_intakes,1,source_water_hydrogeology,expo,0.00,complete,"log(1 + number of SDWIS surface intakes + reservoirs + infiltration galleries in use during 2023-2026, non-emergency)"
+g2_src_yes_any,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)","any entry point answered YES to PotentialPFASSources (""aware of potential current/historical PFAS sources"") at its earliest reported sample event"
+g2_src_dk_frac,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)","fraction of responding entry points answering DK (do not know) to PotentialPFASSources, earliest event"
+g2_src_military,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)",any YES entry point cites MB (military base)
+g2_src_airport,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)",any YES entry point cites AO (airport operations)
+g2_src_firefighting,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)",any YES entry point cites FT (firefighting training school) or PS (public safety / fire & rescue)
+g2_src_industrial,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)",any YES entry point cites a manufacturing / industrial code (MF FP TA PP CC PR MM CE FM PC FF OG CT CW)
+g2_src_waste,2,pfas_source_pressure,expo,1.00,"median (0), no indicator (<=2%)","any YES entry point cites waste or wastewater (WM HW UW SC, or UT = utilities incl. sewage treatment)"
+g3_log_pop_served,3,system_treatment,expo,0.13,"median (9.086476), no indicator (<=2%)",log SDWIS POPULATION_SERVED_COUNT (0 treated as missing)
+g3_log_pop_per_conn,3,system_treatment,expo,0.13,"median (1.009065), no indicator (<=2%)",log(POPULATION_SERVED_COUNT / SERVICE_CONNECTIONS_COUNT)
+g3_owner_private,3,system_treatment,expo,0.00,complete,SDWIS OWNER_TYPE_CODE P (private) or M (public/private)
+g3_wholesaler,3,system_treatment,expo,0.00,complete,SDWIS IS_WHOLESALER_IND = Y (system sells water to other systems)
+g3_trt_pfas_capable_frac,3,system_treatment,expo,5.02,median (0) + missing indicator,"fraction of entry points whose TreatmentInformation (earliest event, DKN-only excluded) includes GAC, PAC or IEX"
+g3_trt_filtration_frac,3,system_treatment,expo,5.02,median (0.2) + missing indicator,fraction of entry points with filtration treatment (CON SFN DFL INF SSF MFL BIO RBF)
+g3_disinf_chloramine_frac,3,system_treatment,expo,0.92,"median (0), no indicator (<=2%)",fraction of entry points whose DisinfectantType (earliest event) includes chloramine (CAGC CAOF CAON)
+g3_missing,3,system_treatment,expo,0.00,indicator,"1 if g3_trt_pfas_capable_frac, g3_trt_filtration_frac was missing and median-imputed"
+g4_log_county_pop,4,county_sociodemographic,expo,0.00,complete,log PLACES 2025 TotalPopulation of the primary county
+g4_pct_snap,4,county_sociodemographic,expo,30.95,county-level OLS imputation (R2 0.594 on 2299 observed PLACES counties; 844 counties imputed),"PLACES FOODSTAMP crude prevalence (% adults receiving SNAP), BRFSS 2023 SDOH module"
+g4_pct_housing_insecure,4,county_sociodemographic,expo,30.95,county-level OLS imputation (R2 0.724 on 2299 observed PLACES counties; 844 counties imputed),"PLACES HOUSINSECU crude prevalence (% adults with housing insecurity), BRFSS 2023"
+g4_pct_uninsured,4,county_sociodemographic,expo,6.16,county-level OLS imputation (R2 0.524 on 2956 observed PLACES counties; 187 counties imputed),"PLACES ACCESS2 crude prevalence (% adults 18-64 without health insurance), BRFSS 2023"
+g4_pct_teeth_lost,4,county_sociodemographic,expo,0.00,complete,"PLACES TEETHLOST crude prevalence (% adults 65+ with all teeth lost), BRFSS 2022; SES proxy, complete"
+g4_sdoh_imputed,4,county_sociodemographic,expo,0.00,indicator,1 if the county value of SNAP and housing insecurity (BRFSS 2023 SDOH module not fielded in the state) was imputed by regression (see data_summary.txt)
+g4_brfss2023_imputed,4,county_sociodemographic,expo,0.00,indicator,1 if the county value of uninsured (no BRFSS 2023 county estimates in the state) was imputed by regression (see data_summary.txt)
+c_log_n_ep,5,confounder,conf,0.00,complete,log number of UCMR 5 entry points sampled (sampling effort: more entry points = more chances of any detection)
+c_sampling_completeness,5,confounder,conf,0.00,complete,"sum over entry points of min(#PFAS sample events, expected) / sum of expected (expected 2 for GW, 4 for SW/GU/MX)"
+c_size_small,5,confounder,conf,0.00,complete,"UCMR 5 Size = S (retail population <= 10,000 per SDWIS/FED on 2021-02-01)"
+c_first_sample_year,5,confounder,conf,0.00,complete,decimal year of the system's first UCMR 5 sample collection (monitoring schedule)
